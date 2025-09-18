@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal - System Access</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
+```
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: #000000;
+        color: #00ff00;
+        font-family: 'Courier Prime', monospace;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .matrix-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.1;
+        z-index: 0;
+        pointer-events: none;
+    }
+    
+    .container {
+        position: relative;
+        z-index: 1;
+        padding: 20px;
+        height: 100vh;
+        overflow-y: auto;
+    }
+    
+    .header {
+        border: 2px solid #00ff00;
+        padding: 15px;
+        margin-bottom: 20px;
+        background: rgba(0, 255, 0, 0.05);
+        animation: flicker 2s infinite alternate;
+    }
+    
+    @keyframes flicker {
+        0% { opacity: 0.8; }
+        100% { opacity: 1; }
+    }
+    
+    .terminal {
+        background: rgba(0, 0, 0, 0.9);
+        border: 1px solid #00ff00;
+        padding: 20px;
+        margin: 10px 0;
+        border-radius: 5px;
+        box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+    
+    .prompt {
+        color: #00ff00;
+        margin: 5px 0;
+    }
+    
+    .command {
+        color: #ffffff;
+        background: transparent;
+        border: none;
+        outline: none;
+        font-family: inherit;
+        font-size: inherit;
+        width: 100%;
+    }
+    
+    .output {
+        color: #00ff41;
+        margin: 10px 0;
+        line-height: 1.6;
+    }
+    
+    .nav-menu {
+        display: flex;
+        justify-content: space-around;
+        margin: 20px 0;
+        flex-wrap: wrap;
+    }
+    
+    .nav-item {
+        background: rgba(0, 255, 0, 0.1);
+        border: 1px solid #00ff00;
+        padding: 10px 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 5px;
+    }
+    
+    .nav-item:hover {
+        background: rgba(0, 255, 0, 0.2);
+        box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        transform: scale(1.05);
+    }
+    
+    .content-section {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    .content-section.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .typing {
+        border-left: 2px solid #00ff00;
+        animation: blink 1s infinite;
+    }
+    
+    @keyframes blink {
+        0%, 50% { border-left-color: transparent; }
+        51%, 100% { border-left-color: #00ff00; }
+    }
+    
+    .ascii-art {
+        font-size: 12px;
+        line-height: 1;
+        color: #00ff00;
+        text-align: center;
+        margin: 20px 0;
+    }
+    
+    .glitch {
+        animation: glitch 2s infinite;
+    }
+    
+    @keyframes glitch {
+        0% { transform: translate(0); }
+        20% { transform: translate(-2px, 2px); }
+        40% { transform: translate(-2px, -2px); }
+        60% { transform: translate(2px, 2px); }
+        80% { transform: translate(2px, -2px); }
+        100% { transform: translate(0); }
+    }
+    
+    .status-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0, 255, 0, 0.1);
+        border-top: 1px solid #00ff00;
+        padding: 10px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+    }
+    
+    .loading-bar {
+        width: 100%;
+        height: 4px;
+        background: rgba(0, 255, 0, 0.2);
+        margin: 10px 0;
+        overflow: hidden;
+    }
+    
+    .loading-progress {
+        width: 0%;
+        height: 100%;
+        background: #00ff00;
+        animation: loading 3s ease-in-out infinite;
+    }
+    
+    @keyframes loading {
+        0% { width: 0%; }
+        50% { width: 100%; }
+        100% { width: 0%; }
+    }
+</style>
+```
+
+</head>
+<body>
+    <canvas class="matrix-bg" id="matrix"></canvas>
+
+```
+<div class="container">
+    <div class="header">
+        <div class="ascii-art">
+╔═══════════════════════════════════════╗
+║     SYSTEM ACCESS GRANTED             ║
+║     Terminal v2.1.7                  ║
+║     User: med amir                    ║
+╚═══════════════════════════════════════╝
+        </div>
+    </div>
+    
+    <div class="terminal">
+        <div class="prompt">root@med-amir:~$ <span class="glitch">Initializing secure connection...</span></div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+        <div class="output">
+            [✓] Firewall bypassed<br>
+            [✓] Encryption protocols loaded<br>
+            [✓] Network scan complete<br>
+            [✓] System ready for operations
+        </div>
+    </div>
+    
+    <div class="nav-menu">
+        <div class="nav-item" onclick="showSection('home')">الرئيسية</div>
+        <div class="nav-item" onclick="showSection('network')">الشبكة</div>
+        <div class="nav-item" onclick="showSection('security')">الأمان</div>
+        <div class="nav-item" onclick="showSection('tools')">الأدوات</div>
+        <div class="nav-item" onclick="showSection('logs')">السجلات</div>
+    </div>
+    
+    <div id="home" class="content-section active">
+        <div class="terminal">
+            <div class="prompt">root@med-amir:~$ cat welcome.txt</div>
+            <div class="output">
+                مرحباً بك في النظام<br>
+                هذا موقع تجريبي بتصميم terminal<br>
+                استخدم القائمة أعلاه للتنقل بين الأقسام<br><br>
+                
+                المميزات المتاحة:<br>
+                • واجهة terminal تفاعلية<br>
+                • تأثيرات بصرية متقدمة<br>
+                • تصميم responsive<br>
+                • أنيميشن Matrix في الخلفية<br>
+            </div>
+        </div>
+    </div>
+    
+    <div id="network" class="content-section">
+        <div class="terminal">
+            <div class="prompt">root@system:~$ nmap -A localhost</div>
+            <div class="output">
+                Starting Nmap scan...<br><br>
+                PORT     STATE SERVICE    VERSION<br>
+                22/tcp   open  ssh        OpenSSH 8.0<br>
+                80/tcp   open  http       Apache/2.4.41<br>
+                443/tcp  open  https      Apache/2.4.41<br>
+                3306/tcp open  mysql      MySQL 8.0.21<br><br>
+                Network scan completed.
+            </div>
+        </div>
+    </div>
+    
+    <div id="security" class="content-section">
+        <div class="terminal">
+            <div class="prompt">root@system:~$ security_check --full</div>
+            <div class="output">
+                Running comprehensive security analysis...<br><br>
+                [✓] SSL certificates valid<br>
+                [✓] Firewall configuration secure<br>
+                [✓] No suspicious processes detected<br>
+                [!] Warning: 2 failed login attempts<br>
+                [✓] System patches up to date<br><br>
+                Security status: SECURE
+            </div>
+        </div>
+    </div>
+    
+    <div id="tools" class="content-section">
+        <div class="terminal">
+            <div class="prompt">root@system:~$ ls /usr/local/tools/</div>
+            <div class="output">
+                hashcracker.py    network_scanner.sh<br>
+                port_sniffer.rb   vulnerability_test.pl<br>
+                log_analyzer.py   encryption_tool.c<br>
+                ddos_protection   system_monitor.sh<br><br>
+                Total: 8 tools available
+            </div>
+        </div>
+    </div>
+    
+    <div id="logs" class="content-section">
+        <div class="terminal">
+            <div class="prompt">root@system:~$ tail -f /var/log/system.log</div>
+            <div class="output" id="logs-content">
+                2024-09-18 15:30:21 [INFO] System startup completed<br>
+                2024-09-18 15:30:22 [INFO] Network interface initialized<br>
+                2024-09-18 15:30:23 [WARN] High CPU usage detected<br>
+                2024-09-18 15:30:24 [INFO] Security scan initiated<br>
+                2024-09-18 15:30:25 [INFO] All systems operational<br>
+            </div>
+        </div>
+    </div>
+    
+    <div class="terminal">
+        <div class="prompt">root@med-amir:~$ <input type="text" class="command typing" id="commandInput" placeholder="أدخل الأمر هنا..." onkeypress="handleCommand(event)"></div>
+        <div class="output" id="commandOutput"></div>
+    </div>
+</div>
+
+<div class="status-bar">
+    <span>System Status: ONLINE</span>
+    <span>Users: 1337</span>
+    <span>Uptime: 42 days</span>
+    <span id="current-time"></span>
+</div>
+
+<script>
+    // Matrix animation
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    const matrix = "أبجدهوزحطيكلمنسعفصقرشتثخذضظغABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()";
+    const matrixArray = matrix.split("");
+    
+    const fontSize = 15;
+    const columns = canvas.width / fontSize;
+    
+    const drops = [];
+    for(let x = 0; x < columns; x++) {
+        drops[x] = 1;
+    }
+    
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.fillStyle = '#00FF00';
+        ctx.font = fontSize + 'px Courier Prime';
+        
+        for(let i = 0; i < drops.length; i++) {
+            const text = matrixArray[Math.floor(Math.random() * matrixArray.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            
+            if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            
+            drops[i]++;
+        }
+    }
+    
+    setInterval(drawMatrix, 50);
+    
+    // Show section function
+    function showSection(sectionId) {
+        const sections = document.querySelectorAll('.content-section');
+        sections.forEach(section => section.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+    }
+    
+    // Command handling
+    function handleCommand(event) {
+        if (event.key === 'Enter') {
+            const input = event.target.value.trim();
+            const output = document.getElementById('commandOutput');
+            
+            let response = '';
+            switch(input.toLowerCase()) {
+                case 'help':
+                    response = 'الأوامر المتاحة: help, whoami, ls, pwd, date, clear';
+                    break;
+                case 'whoami':
+                    response = 'med amir';
+                    break;
+                case 'ls':
+                    response = 'home.html  network.log  security.conf  tools/';
+                    break;
+                case 'pwd':
+                    response = '/home/med-amir';
+                    break;
+                case 'date':
+                    response = new Date().toLocaleString('ar-SA');
+                    break;
+                case 'clear':
+                    output.innerHTML = '';
+                    event.target.value = '';
+                    return;
+                default:
+                    response = `Command '${input}' not found. Type 'help' for available commands.`;
+            }
+            
+            output.innerHTML += `<div class="prompt">root@med-amir:~$ ${input}</div><div class="output">${response}</div>`;
+            event.target.value = '';
+            output.scrollTop = output.scrollHeight;
+        }
+    }
+    
+    // Update time
+    function updateTime() {
+        document.getElementById('current-time').textContent = new Date().toLocaleTimeString('ar-SA');
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+    
+    // Add random log entries
+    function addRandomLog() {
+        const logs = [
+            'Connection established from 192.168.1.100',
+            'Authentication successful',
+            'Database query executed',
+            'Cache cleared successfully',
+            'Security scan completed',
+            'Backup process initiated'
+        ];
+        
+        const logsContent = document.getElementById('logs-content');
+        const randomLog = logs[Math.floor(Math.random() * logs.length)];
+        const timestamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        
+        logsContent.innerHTML += `<br>${timestamp} [INFO] ${randomLog}`;
+        logsContent.scrollTop = logsContent.scrollHeight;
+    }
+    
+    setInterval(addRandomLog, 5000);
+    
+    // Window resize handler
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+```
+
+</body>
+</html>
